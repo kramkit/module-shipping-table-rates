@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="KramKit_ShippingTableRates::view" title="Shipping Rates" module="KramKit_ShippingTableRates"
+             sortOrder="86" parent="Magento_Sales::sales_operation" action="kramkitrates/workspace/index"
+             resource="KramKit_ShippingTableRates::view"/>
+    </menu>
+</config>

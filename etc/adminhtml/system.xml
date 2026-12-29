@@ -1,0 +1,130 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="carriers">
+            <group id="kramkitrates" translate="label" type="text" sortOrder="35" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>KramKit Shipping Table Rates &amp; Estimator</label>
+                <field id="active" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="title" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Carrier Title</label>
+                    <validate>required-entry</validate>
+                </field>
+                <field id="table" translate="label comment" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Fallback Shipping Rates (CSV)</label>
+                    <frontend_model>KramKit\ShippingTableRates\Block\Adminhtml\Table</frontend_model>
+                    <backend_model>KramKit\ShippingTableRates\Model\Config\Table</backend_model>
+                    <comment>Use Sales &gt; Shipping Rates to manage revisions. An active revision for this store takes precedence. Stores without an active revision use this scoped fallback. Use base currency and store weight units. Upper range limits are exclusive.</comment>
+                </field>
+                <field id="show_estimator" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Show Product Shipping Estimate</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Show this carrier's estimate on supported simple and configurable product pages. Checkout recalculates shipping for the full cart.</comment>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Sort Order</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="descriptions" translate="label comment" type="textarea" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Service Descriptions</label>
+                    <comment>Use one method_code=Plain description per line, up to 160 characters.</comment>
+                </field>
+                <field id="dimensional" translate="label" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Enable Dimensional Weight</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <backend_model>KramKit\ShippingTableRates\Model\Basket\ConfigValue</backend_model>
+                </field>
+                <field id="dimension_attributes" translate="label comment" type="text" sortOrder="71" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Length, Width, and Height Attributes</label>
+                    <comment>Three decimal product attribute codes separated by commas, in length, width, height order.</comment>
+                    <backend_model>KramKit\ShippingTableRates\Model\Basket\ConfigValue</backend_model>
+                    <depends><field id="dimensional">1</field></depends>
+                </field>
+                <field id="dimension_unit" translate="label" type="select" sortOrder="72" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Product Dimension Unit</label>
+                    <options>
+                        <option label="Centimeters">cm</option>
+                        <option label="Millimeters">mm</option>
+                        <option label="Inches">in</option>
+                    </options>
+                    <backend_model>KramKit\ShippingTableRates\Model\Basket\ConfigValue</backend_model>
+                    <depends><field id="dimensional">1</field></depends>
+                </field>
+                <field id="dimension_divisor" translate="label comment" type="text" sortOrder="73" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Dimensional Divisor</label>
+                    <comment>Cubic centimeters per kilogram. Set the divisor specified in your tariff.</comment>
+                    <validate>validate-number validate-greater-than-zero</validate>
+                    <backend_model>KramKit\ShippingTableRates\Model\Basket\ConfigValue</backend_model>
+                    <depends><field id="dimensional">1</field></depends>
+                </field>
+                <field id="missing_dimensions" translate="label" type="select" sortOrder="74" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Missing or Invalid Dimensions</label>
+                    <options>
+                        <option label="Use Actual Weight for That Item">actual</option>
+                        <option label="Withhold This Carrier">withhold</option>
+                    </options>
+                    <backend_model>KramKit\ShippingTableRates\Model\Basket\ConfigValue</backend_model>
+                    <depends><field id="dimensional">1</field></depends>
+                </field>
+                <field id="class_attribute" translate="label comment" type="text" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Shipping Class Attribute</label>
+                    <comment>Enter a text product attribute code to enable shipping classes. A blank product value uses the default class.</comment>
+                    <backend_model>KramKit\ShippingTableRates\Model\Basket\ConfigValue</backend_model>
+                </field>
+                <field id="class_rules" translate="label comment" type="textarea" sortOrder="81" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Shipping Class Rules</label>
+                    <comment>Enter one class_code=method_code,method_code rule per line. Include a default class. Use an asterisk to allow all methods for a class.</comment>
+                    <backend_model>KramKit\ShippingTableRates\Model\Basket\ConfigValue</backend_model>
+                </field>
+                <field id="class_aggregation" translate="label comment" type="select" sortOrder="82" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Shipping Class Pricing</label>
+                    <options>
+                        <option label="Rate Entire Shipment">whole</option>
+                        <option label="Sum Class Rates">sum</option>
+                        <option label="Use Highest Class Rate">max</option>
+                    </options>
+                    <comment>Each offered method must serve every physical class in the shipment.</comment>
+                    <backend_model>KramKit\ShippingTableRates\Model\Basket\ConfigValue</backend_model>
+                </field>
+                <field id="subtotal_basis" translate="label" type="select" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Merchandise Subtotal Tax Basis</label>
+                    <options>
+                        <option label="Magento Package Value">native</option>
+                        <option label="Exclude Merchandise Tax">exclusive</option>
+                        <option label="Include Merchandise Tax">inclusive</option>
+                    </options>
+                    <backend_model>KramKit\ShippingTableRates\Model\Basket\ConfigValue</backend_model>
+                </field>
+                <field id="discount_basis" translate="label" type="select" sortOrder="91" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Merchandise Discounts in Subtotal</label>
+                    <options>
+                        <option label="After Magento Discounts">after</option>
+                        <option label="Before Magento Discounts">before</option>
+                    </options>
+                    <backend_model>KramKit\ShippingTableRates\Model\Basket\ConfigValue</backend_model>
+                </field>
+                <field id="virtual_subtotal" translate="label" type="select" sortOrder="92" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Virtual Merchandise in Subtotal</label>
+                    <options>
+                        <option label="Include Virtual Merchandise Value">include</option>
+                        <option label="Exclude Virtual Merchandise Value">exclude</option>
+                    </options>
+                    <backend_model>KramKit\ShippingTableRates\Model\Basket\ConfigValue</backend_model>
+                </field>
+                <field id="partial_free" translate="label comment" type="select" sortOrder="93" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Exclude Free Units from Shipping Fees</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Rate the chargeable quantity, weight and subtotal only on eligible methods.</comment>
+                    <backend_model>KramKit\ShippingTableRates\Model\Basket\ConfigValue</backend_model>
+                </field>
+                <field id="free_methods" translate="label comment" type="text" sortOrder="94" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Methods Eligible for Magento Free Shipping</label>
+                    <comment>Enter comma-separated method codes without the carrier prefix. A blank value allows all otherwise eligible methods.</comment>
+                    <backend_model>KramKit\ShippingTableRates\Model\Basket\ConfigValue</backend_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

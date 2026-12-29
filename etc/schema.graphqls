@@ -1,0 +1,53 @@
+type Query {
+    kramkitProductShippingEstimate(input: KramKitProductShippingEstimateInput!): KramKitProductShippingEstimate
+        @resolver(class: "KramKit\\ShippingTableRates\\Model\\Resolver\\ProductShippingEstimate")
+        @cache(cacheable: false)
+        @doc(description: "Estimate delivery for one selected product in the current storefront.")
+}
+
+input KramKitProductShippingEstimateInput {
+    product_id: Int!
+    qty: String! @doc(description: "Positive quantity in decimal format, with up to four fractional digits.")
+    country: String! @doc(description: "ISO 3166-1 alpha-2 country code allowed by the current store.")
+    region: String @doc(description: "The region code from the directory for the selected country.")
+    postcode: String
+    variant: [KramKitShippingVariantSelection!]
+    options: [KramKitShippingOptionSelection!]
+}
+
+input KramKitShippingVariantSelection {
+    id: Int! @doc(description: "Configurable attribute ID.")
+    value_id: Int!
+}
+
+input KramKitShippingOptionSelection {
+    id: Int! @doc(description: "Product custom option ID. Supply exactly one value field.")
+    text: String
+    value_id: Int
+    value_ids: [Int!]
+    date: KramKitShippingOptionDate
+}
+
+input KramKitShippingOptionDate {
+    date: String
+    year: String
+    month: String
+    day: String
+    hour: String
+    minute: String
+    day_part: String
+}
+
+type KramKitProductShippingEstimate {
+    methods: [KramKitShippingEstimateMethod!]!
+    incomplete: Boolean! @doc(description: "No method matched the partial destination.")
+}
+
+type KramKitShippingEstimateMethod {
+    code: String!
+    title: String!
+    description: String!
+    price: String! @doc(description: "Localized amount in the current currency.")
+    amount: Float!
+    currency: String!
+}

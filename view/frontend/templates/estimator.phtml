@@ -1,0 +1,102 @@
+<?php
+/** @var \KramKit\ShippingTableRates\Block\Estimator $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$productId = $block->getEligibleProductId();
+if (!$productId) {
+    return;
+}
+
+$countries = $block->getCountryOptions();
+if (!$countries) {
+    return;
+}
+?>
+<details class="kramkit-rate-estimator"
+         data-kramkit-rate-estimator
+         data-regions-url="<?= $escaper->escapeUrl(
+             $block->getUrl('kramkitrates/estimate/regions', ['_nosid' => true])
+         ) ?>"
+         data-loading="<?= $escaper->escapeHtmlAttr(__('Getting shipping estimates…')) ?>"
+         data-no-methods="<?= $escaper->escapeHtmlAttr(
+             __('No shipping options are available for this destination.')
+         ) ?>"
+         data-incomplete="<?= $escaper->escapeHtmlAttr(
+             __('Enter your region and postal code to check available shipping methods.')
+         ) ?>"
+         data-quantity="<?= $escaper->escapeHtmlAttr(__('Enter a valid product quantity for an estimate.')) ?>"
+         data-region-loading="<?= $escaper->escapeHtmlAttr(__('Loading regions…')) ?>"
+         data-refresh="<?= $escaper->escapeHtmlAttr(__('Refresh the page to get a shipping estimate.')) ?>"
+         data-unavailable="<?= $escaper->escapeHtmlAttr(
+             __('The shipping estimate is unavailable. Please try again.')
+         ) ?>"
+         data-product-id="<?= (int) $productId ?>"
+         hidden>
+    <summary class="kramkit-rate-estimator__summary">
+        <?= $escaper->escapeHtml(__('Estimate shipping')) ?>
+    </summary>
+    <div class="kramkit-rate-estimator__body">
+        <p id="kramkit-rate-estimator-note" class="kramkit-rate-estimator__note">
+            <?= $escaper->escapeHtml(__(
+                'Choose the product options and quantity above. Checkout confirms shipping options, prices and tax.'
+            )) ?>
+        </p>
+        <form method="post"
+              action="<?= $escaper->escapeUrl(
+                  $block->getUrl('kramkitrates/estimate/index', ['_nosid' => true])
+              ) ?>"
+              autocomplete="off"
+              aria-describedby="kramkit-rate-estimator-note"
+              data-role="estimate-form">
+            <fieldset class="kramkit-rate-estimator__scope">
+                <legend><?= $escaper->escapeHtml(__('Estimate for')) ?></legend>
+                <label>
+                    <input type="radio" name="mode" value="product" checked>
+                    <?= $escaper->escapeHtml(__('This product')) ?>
+                </label>
+                <label>
+                    <input type="radio" name="mode" value="combined">
+                    <?= $escaper->escapeHtml(__('This product plus my current cart')) ?>
+                </label>
+            </fieldset>
+            <div class="kramkit-rate-estimator__fields">
+                <div class="kramkit-rate-estimator__country">
+                    <label for="kramkit-rate-country"><?= $escaper->escapeHtml(__('Country')) ?></label>
+                    <select id="kramkit-rate-country" data-role="country" required>
+                        <option value=""><?= $escaper->escapeHtml(__('Select a country')) ?></option>
+                        <?php foreach ($countries as $country): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($country['value']) ?>">
+                                <?= $escaper->escapeHtml($country['label']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div data-role="region-options" hidden>
+                    <label for="kramkit-rate-region-select">
+                        <?= $escaper->escapeHtml(__('State or province (optional)')) ?>
+                    </label>
+                    <select id="kramkit-rate-region-select" data-role="region-select" disabled>
+                        <option value=""><?= $escaper->escapeHtml(__('Select a region')) ?></option>
+                    </select>
+                </div>
+                <div data-role="region-text" hidden>
+                    <label for="kramkit-rate-region-code">
+                        <?= $escaper->escapeHtml(__('Region code (optional)')) ?>
+                    </label>
+                    <input id="kramkit-rate-region-code" type="text" data-role="region-code"
+                           maxlength="32" spellcheck="false" disabled>
+                </div>
+                <div>
+                    <label for="kramkit-rate-postcode">
+                        <?= $escaper->escapeHtml(__('Postal code (optional)')) ?>
+                    </label>
+                    <input id="kramkit-rate-postcode" type="text" data-role="postcode"
+                           maxlength="32" spellcheck="false">
+                </div>
+            </div>
+            <button type="submit" class="action secondary">
+                <span><?= $escaper->escapeHtml(__('Get shipping estimate')) ?></span>
+            </button>
+        </form>
+        <div class="kramkit-rate-estimator__result" role="status" aria-atomic="true" data-role="result"></div>
+    </div>
+</details>

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <carriers>
+            <kramkitrates>
+                <active>0</active>
+                <model>KramKit\ShippingTableRates\Model\Carrier</model>
+                <title translate="true">Delivery</title>
+                <show_estimator>0</show_estimator>
+                <sort_order>35</sort_order>
+                <dimensional>0</dimensional>
+                <dimension_attributes>shipping_length,shipping_width,shipping_height</dimension_attributes>
+                <dimension_unit>cm</dimension_unit>
+                <dimension_divisor>5000</dimension_divisor>
+                <missing_dimensions>actual</missing_dimensions>
+                <class_rules>default=*</class_rules>
+                <class_aggregation>whole</class_aggregation>
+                <subtotal_basis>native</subtotal_basis>
+                <discount_basis>after</discount_basis>
+                <virtual_subtotal>include</virtual_subtotal>
+                <partial_free>0</partial_free>
+            </kramkitrates>
+        </carriers>
+    </default>
+</config>

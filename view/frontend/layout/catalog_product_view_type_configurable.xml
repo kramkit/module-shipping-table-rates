@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="KramKit_ShippingTableRates::css/estimator.css"/>
+        <script src="KramKit_ShippingTableRates::js/estimator.js" defer="defer"/>
+    </head>
+    <body>
+        <referenceContainer name="product.info.main">
+            <block class="KramKit\ShippingTableRates\Block\Estimator"
+                   name="kramkit.shipping.table.rates.estimator"
+                   after="product.info"
+                   template="KramKit_ShippingTableRates::estimator.phtml"/>
+        </referenceContainer>
+    </body>
+</page>
