@@ -1,0 +1,355 @@
+.kramkit-rates {
+    --rates-border: #d6d1ca;
+    --rates-panel: #f7f5f1;
+    --rates-muted: #575049;
+    max-width: 156rem;
+}
+
+.kramkit-rates [hidden] {
+    display: none !important;
+}
+
+.kramkit-rates :is(button, input, select, textarea, a, [tabindex]):focus-visible {
+    outline: 2px solid #1662a4;
+    outline-offset: 2px;
+}
+
+.kramkit-rates .rates-toolbar,
+.kramkit-rates .rates-section,
+.kramkit-rates .rates-revision-bar {
+    background: #fff;
+    border: 1px solid var(--rates-border);
+}
+
+.kramkit-rates .rates-toolbar {
+    align-items: flex-end;
+    background: var(--rates-panel);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6rem 2.8rem;
+    padding: 1.8rem 2rem;
+}
+
+.kramkit-rates .rates-scope {
+    flex: 0 1 35rem;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.kramkit-rates .rates-scope select {
+    width: 100%;
+}
+
+.kramkit-rates .rates-field {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    min-width: 0;
+}
+
+.kramkit-rates .rates-field label {
+    color: #302c28;
+    font-weight: 600;
+}
+
+.kramkit-rates :is(.rates-toolbar, .rates-review) > .rates-actions {
+    margin-inline-start: auto;
+}
+
+.kramkit-rates .rates-current,
+.kramkit-rates .rates-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem 1.2rem;
+}
+
+.kramkit-rates .rates-current {
+    align-items: flex-start;
+    gap: 1rem 2.8rem;
+    min-width: 0;
+}
+
+.kramkit-rates .rates-current dl {
+    margin: 0;
+}
+
+.kramkit-rates .rates-current dt {
+    color: var(--rates-muted);
+    font-size: 1.25rem;
+}
+
+.kramkit-rates .rates-current dd {
+    font-size: 1.45rem;
+    font-weight: 600;
+    margin: .2rem 0 0;
+    overflow-wrap: anywhere;
+}
+
+.kramkit-rates .rates-feedback:has([data-role="message"]:not([hidden])) {
+    margin-top: 1.2rem;
+}
+
+.kramkit-rates [data-role="rejects"]:not([hidden]) {
+    background: #fff7ef;
+    border: 1px solid #e5c6ab;
+    margin: 1rem 0 0;
+    padding: 1.2rem 1.6rem;
+}
+
+.kramkit-rates :is([data-role="rejects"] ul, .rates-warnings) {
+    margin: 0 0 1rem;
+    padding-inline-start: 2rem;
+}
+
+.kramkit-rates .rates-section-nav {
+    background: #fff;
+    border-bottom: 1px solid var(--rates-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 2rem;
+    margin: 0 0 1.6rem;
+    padding: 1rem .4rem;
+}
+
+.kramkit-rates .rates-section-nav a {
+    display: inline-block;
+    font-weight: 600;
+    padding: .5rem .2rem;
+}
+
+.kramkit-rates .rates-section {
+    margin-bottom: 1.8rem;
+    padding: 1.8rem 2rem 2rem;
+    scroll-margin-top: 1.5rem;
+}
+
+.kramkit-rates .rates-section-header {
+    align-items: flex-start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .9rem 1.8rem;
+    justify-content: space-between;
+    margin-bottom: 1.4rem;
+}
+
+.kramkit-rates .rates-section-header > div:first-child {
+    min-width: min(100%, 35rem);
+    flex: 1 1 35rem;
+}
+
+.kramkit-rates h2 {
+    color: #2c2722;
+    font-size: 2rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.kramkit-rates h3 {
+    font-size: 1.65rem;
+    font-weight: 600;
+    margin: 0 0 .7rem;
+}
+
+.kramkit-rates .rates-section-header p,
+.kramkit-rates .rates-editor p {
+    color: var(--rates-muted);
+    line-height: 1.5;
+    margin: .4rem 0 0;
+    max-width: 78rem;
+}
+
+.kramkit-rates .rates-grid-controls {
+    align-items: flex-end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    margin-bottom: 1.4rem;
+}
+
+.kramkit-rates .rates-search {
+    flex: 0 1 35rem;
+}
+
+.kramkit-rates .rates-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.kramkit-rates .rates-scroll .data-grid {
+    min-width: 72rem;
+    width: 100%;
+}
+
+.kramkit-rates .rates-scroll .data-grid td {
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+}
+
+.kramkit-rates .rates-scroll .data-grid .rates-empty {
+    color: var(--rates-muted);
+    padding: 2rem;
+    text-align: center;
+}
+
+.kramkit-rates .rates-scroll .data-grid .rates-selected td {
+    background: #e9f2fb;
+}
+
+.kramkit-rates .rates-row-actions {
+    min-width: 10rem;
+}
+
+.kramkit-rates .rates-row-actions button {
+    padding: 0 .7rem .4rem 0;
+    text-align: left;
+}
+
+.kramkit-rates .rates-muted {
+    color: var(--rates-muted);
+    font-size: 1.25rem;
+}
+
+.kramkit-rates .rates-attention {
+    color: #8a341c;
+    font-weight: 600;
+}
+
+.kramkit-rates .rates-pager {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    justify-content: flex-end;
+    margin-top: 1rem;
+}
+
+.kramkit-rates .rates-pager span {
+    color: var(--rates-muted);
+    margin-inline-end: .6rem;
+}
+
+.kramkit-rates .rates-pager button:disabled {
+    cursor: default;
+    opacity: .45;
+}
+
+.kramkit-rates [data-role="import-form"] input[type="file"] {
+    max-width: 100%;
+}
+
+.kramkit-rates :is(.rates-editor, .rates-warnings) {
+    background: var(--rates-panel);
+    border: 1px solid var(--rates-border);
+    margin: 0 0 1.4rem;
+    padding: 1.5rem;
+}
+
+.kramkit-rates .rates-warnings {
+    padding-inline-start: 3.5rem;
+}
+
+.kramkit-rates .rates-editor fieldset {
+    border: 0;
+    margin: 1.6rem 0;
+    min-width: 0;
+    padding: 0;
+}
+
+.kramkit-rates .rates-editor legend {
+    border-bottom: 1px solid var(--rates-border);
+    font-weight: 600;
+    margin-bottom: .8rem;
+    padding: 0 0 .5rem;
+    width: 100%;
+}
+
+.kramkit-rates .rates-editor-fields {
+    display: grid;
+    gap: .9rem 1.3rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+}
+
+.kramkit-rates .rates-editor input {
+    width: 100%;
+}
+
+.kramkit-rates .rates-editor [role="alert"] {
+    color: #941f16;
+    margin-top: 1rem;
+}
+
+.kramkit-rates .rates-field code {
+    color: var(--rates-muted);
+    overflow-wrap: anywhere;
+}
+
+.kramkit-rates .rates-field textarea {
+    font-family: monospace;
+    line-height: 1.5;
+    resize: vertical;
+    width: 100%;
+}
+
+.kramkit-rates .rates-metrics {
+    display: grid;
+    gap: .8rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    margin: 1.2rem 0;
+}
+
+.kramkit-rates .rates-metrics > div {
+    background: var(--rates-panel);
+    border: 1px solid var(--rates-border);
+    padding: .8rem 1rem;
+}
+
+.kramkit-rates .rates-metrics dt {
+    color: var(--rates-muted);
+    font-size: 1.25rem;
+}
+
+.kramkit-rates .rates-metrics dd {
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin: .2rem 0 0;
+}
+
+.kramkit-rates .rates-revision-bar {
+    border-top: 2px solid #514943;
+    bottom: 0;
+    box-shadow: 0 -.4rem 1.2rem rgb(44 39 34 / 8%);
+    padding: 1.1rem 1.6rem;
+    position: sticky;
+    z-index: 4;
+}
+
+.kramkit-rates .rates-save,
+.kramkit-rates .rates-review {
+    align-items: flex-end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.kramkit-rates .rates-save .rates-field {
+    flex: 1 1 23rem;
+    max-width: 44rem;
+}
+
+.kramkit-rates .rates-review p {
+    color: var(--rates-muted);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+    .kramkit-rates :is(.rates-toolbar, .rates-section, .rates-revision-bar) {
+        padding: 1rem;
+    }
+
+    .kramkit-rates .rates-revision-bar {
+        position: static;
+    }
+}

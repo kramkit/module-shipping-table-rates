@@ -1,0 +1,429 @@
+<?php
+/** @var \KramKit\ShippingTableRates\Block\Adminhtml\Workspace $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+use KramKit\ShippingTableRates\Model\Engine;
+
+$stores = $block->getStoreOptions();
+$defaultStore = $block->getDefaultStoreId();
+$sections = [
+    'rates' => __('Rate rules'),
+    'import' => __('Import and export'),
+    'zones' => __('Zones'),
+    'scenarios' => __('Test scenarios'),
+    'comparison' => __('Comparison'),
+    'history' => __('Revision history'),
+];
+$fields = [
+    (string)__('Method and destination') => [
+        'method' => __('Method code'), 'title' => __('Method title'), 'country' => __('Country or @zone'),
+        'region' => __('Region'), 'postcode' => __('Postal code pattern'), 'group' => __('Customer group ID'),
+    ],
+    (string)__('Package ranges') => [
+        'min_weight' => __('Minimum weight'), 'max_weight' => __('Maximum weight'),
+        'min_qty' => __('Minimum quantity'), 'max_qty' => __('Maximum quantity'),
+        'min_subtotal' => __('Minimum subtotal'), 'max_subtotal' => __('Maximum subtotal'),
+    ],
+    (string)__('Charges and priority') => [
+        'base' => __('Base fee'), 'per_item' => __('Per item'), 'per_weight' => __('Per weight unit'),
+        'percent' => __('Subtotal percentage'), 'minimum' => __('Minimum fee'), 'maximum' => __('Maximum fee'),
+        'priority' => __('Priority'),
+    ],
+];
+$required = ['method', 'title', 'country', 'base'];
+$lengths = ['method' => 32, 'title' => 160, 'region' => 64, 'postcode' => 1024];
+$wildcards = ['country', 'region', 'postcode', 'group'];
+$formats = [
+    'kramkit' => __('KramKit Shipping Table Rates'),
+    'weight' => __('Magento · Weight vs. Destination'),
+    'price' => __('Magento · Price vs. Destination'),
+    'qty' => __('Magento · # of Items vs. Destination'),
+];
+$initialMessage = $stores ? __('Loading rates…') : __('There are no active storefront store views.');
+?>
+<div class="kramkit-rates"
+     data-mage-init='{"KramKit_ShippingTableRates/js/workspace":{}}'
+     data-url="<?= $escaper->escapeUrl($block->getUrl('kramkitrates/workspace/action')) ?>"
+     data-form-key="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"
+     data-header="<?= $escaper->escapeHtmlAttr(Engine::HEADER) ?>"
+     data-sample="<?= $escaper->escapeHtmlAttr($block->getSample()) ?>">
+    <div class="rates-toolbar">
+        <div class="rates-field rates-scope">
+            <label for="kramkit-rates-store"><?= $escaper->escapeHtml(__('Store view')) ?></label>
+            <select class="admin__control-select" id="kramkit-rates-store" data-role="store" disabled>
+                <?php foreach ($stores as $id => $name): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($id) ?>" <?= $id === $defaultStore ? 'selected' : '' ?>>
+                        <?= $escaper->escapeHtml($name) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="rates-current" data-role="scope-summary" hidden>
+            <dl>
+                <dt><?= $escaper->escapeHtml(__('Active rates')) ?></dt>
+                <dd data-role="active"></dd>
+            </dl>
+            <dl>
+                <dt><?= $escaper->escapeHtml(__('Workspace')) ?></dt>
+                <dd data-role="viewing"></dd>
+            </dl>
+        </div>
+        <div class="rates-actions">
+            <button type="button" class="action-secondary" data-action="reload" disabled>
+                <?= $escaper->escapeHtml(__('Reload')) ?>
+            </button>
+        </div>
+    </div>
+    <div class="rates-feedback">
+        <p class="message message-notice" data-role="message" role="status" tabindex="-1">
+            <?= $escaper->escapeHtml($initialMessage) ?>
+        </p>
+        <div data-role="rejects" hidden>
+            <ul data-role="error-list"></ul>
+            <button type="button" class="action-secondary" data-action="rejects">
+                <?= $escaper->escapeHtml(__('Download rejects CSV')) ?>
+            </button>
+        </div>
+    </div>
+
+    <div data-role="workspace" hidden>
+        <nav class="rates-section-nav" aria-label="<?= $escaper->escapeHtmlAttr(__('Rate workspace sections')) ?>">
+            <?php foreach ($sections as $id => $title): ?>
+                <a href="#kramkit-rates-<?= $escaper->escapeHtmlAttr($id) ?>"><?= $escaper->escapeHtml($title) ?></a>
+            <?php endforeach; ?>
+        </nav>
+
+        <section class="rates-section" id="kramkit-rates-rates" aria-labelledby="kramkit-rates-rules-title">
+            <div class="rates-section-header">
+                <div>
+                    <h2 id="kramkit-rates-rules-title"><?= $escaper->escapeHtml($sections['rates']) ?></h2>
+                    <p><?= $escaper->escapeHtml(__('Amounts use the website’s base currency and store weight units. '
+                        . 'The highest eligible priority wins per method.')) ?></p>
+                </div>
+                <button type="button" class="action-secondary" data-action="add" data-needs-edit>
+                    <?= $escaper->escapeHtml(__('Add rate')) ?>
+                </button>
+            </div>
+            <form data-role="editor" class="rates-editor" aria-labelledby="kramkit-rate-editor-title" hidden>
+                <h3 id="kramkit-rate-editor-title" data-role="editor-title"></h3>
+                <p><?= $escaper->escapeHtml(__(
+                    'Use * for any destination or customer group. Postal patterns accept an exact code, '
+                    . 'a prefix ending in *, or a numeric range such as 01000..01999. '
+                    . 'Lower package limits are inclusive, upper limits are exclusive, and blank upper limits are open.'
+                )) ?></p>
+                <?php foreach ($fields as $legend => $group): ?>
+                    <fieldset>
+                        <legend><?= $escaper->escapeHtml($legend) ?></legend>
+                        <div class="rates-editor-fields">
+                            <?php foreach ($group as $key => $label): ?>
+                                <div class="rates-field">
+                                    <label for="kramkit-rate-<?= $escaper->escapeHtmlAttr($key) ?>">
+                                        <?= $escaper->escapeHtml($label) ?>
+                                    </label>
+                                    <input id="kramkit-rate-<?= $escaper->escapeHtmlAttr($key) ?>"
+                                           class="admin__control-text" type="text" autocomplete="off"
+                                           name="<?= $escaper->escapeHtmlAttr($key) ?>"
+                                           <?= in_array($key, $required, true) ? 'required' : '' ?>
+                                           <?= in_array($key, $wildcards, true) ? 'placeholder="*"' : '' ?>
+                                           maxlength="<?= $escaper->escapeHtmlAttr($lengths[$key] ?? 32) ?>"
+                                           <?= !isset($lengths[$key]) && !in_array($key, $wildcards, true)
+                                               ? 'inputmode="decimal"' : '' ?>/>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </fieldset>
+                <?php endforeach; ?>
+                <div class="rates-actions">
+                    <button class="action-primary" type="submit"><?= $escaper->escapeHtml(__('Apply rate')) ?></button>
+                    <button class="action-secondary" type="button" data-action="cancel">
+                        <?= $escaper->escapeHtml(__('Cancel')) ?>
+                    </button>
+                </div>
+                <p data-role="editor-error" role="alert" hidden></p>
+            </form>
+            <div class="rates-grid-controls">
+                <div class="rates-field rates-search">
+                    <label for="kramkit-rates-search"><?= $escaper->escapeHtml(__('Search rate rules')) ?></label>
+                    <input id="kramkit-rates-search" type="search" class="admin__control-text" data-role="search"
+                           placeholder="<?= $escaper->escapeHtmlAttr(__('Method, destination or rate value')) ?>"/>
+                </div>
+                <div class="rates-field">
+                    <label for="kramkit-rates-size"><?= $escaper->escapeHtml(__('Rows per page')) ?></label>
+                    <select id="kramkit-rates-size" class="admin__control-select" data-role="page-size">
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+            </div>
+            <p data-role="grid-error" class="message message-warning" hidden></p>
+            <div class="rates-scroll" tabindex="0" role="region"
+                 aria-label="<?= $escaper->escapeHtmlAttr(__('Rate rule table')) ?>">
+                <table class="data-grid">
+                    <thead><tr>
+                        <?php foreach ([
+                            __('CSV row'), __('Method'), __('Destination'), __('Group'), __('Package ranges'),
+                            __('Charges'), __('Priority'), __('Actions'),
+                        ] as $title): ?>
+                            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($title) ?></th>
+                        <?php endforeach; ?>
+                    </tr></thead>
+                    <tbody data-role="rates-body"></tbody>
+                </table>
+            </div>
+            <div class="rates-pager" aria-label="<?= $escaper->escapeHtmlAttr(__('Rate pages')) ?>">
+                <span data-role="rates-count" aria-live="polite"></span>
+                <button type="button" class="action-secondary" data-action="rates-prev">
+                    <?= $escaper->escapeHtml(__('Previous')) ?>
+                </button>
+                <button type="button" class="action-secondary" data-action="rates-next">
+                    <?= $escaper->escapeHtml(__('Next')) ?>
+                </button>
+            </div>
+        </section>
+
+        <section class="rates-section" id="kramkit-rates-import" aria-labelledby="kramkit-rates-import-title">
+            <div class="rates-section-header">
+                <h2 id="kramkit-rates-import-title"><?= $escaper->escapeHtml($sections['import']) ?></h2>
+                <div class="rates-actions">
+                    <button type="button" class="action-secondary" data-action="sample">
+                        <?= $escaper->escapeHtml(__('Download sample CSV')) ?>
+                    </button>
+                    <button type="button" class="action-secondary" data-action="export">
+                        <?= $escaper->escapeHtml(__('Export rate CSV')) ?>
+                    </button>
+                </div>
+            </div>
+            <div data-role="import-fields">
+                <p><?= $escaper->escapeHtml(__('Import replaces the rates in this workspace. '
+                    . 'Save the replacement as a draft to validate it. The active rates change at publication.')) ?></p>
+                <form data-role="import-form" aria-label="<?= $escaper->escapeHtmlAttr(__('Import rates')) ?>">
+                    <div class="rates-grid-controls">
+                        <div class="rates-field">
+                            <label for="kramkit-rates-format"><?= $escaper->escapeHtml(__('CSV format')) ?></label>
+                            <select id="kramkit-rates-format" class="admin__control-select" data-role="format">
+                                <?php foreach ($formats as $format => $label): ?>
+                                    <option value="<?= $escaper->escapeHtmlAttr($format) ?>">
+                                        <?= $escaper->escapeHtml($label) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="rates-field">
+                            <label for="kramkit-rates-file"><?= $escaper->escapeHtml(__('CSV file')) ?></label>
+                            <input id="kramkit-rates-file" type="file" accept=".csv,text/csv"
+                                   data-role="file" required/>
+                        </div>
+                    </div>
+                    <div data-role="native-options" hidden>
+                        <p><?= $escaper->escapeHtml(__('Use the CSV header from the native en_US export.')) ?></p>
+                        <div class="rates-grid-controls">
+                            <div class="rates-field">
+                                <label for="kramkit-rates-method">
+                                    <?= $escaper->escapeHtml(__('Imported method code')) ?>
+                                </label>
+                                <input class="admin__control-text" id="kramkit-rates-method" data-role="method"
+                                       type="text" value="ground" maxlength="32" pattern="[a-z][a-z0-9_]{0,31}"/>
+                            </div>
+                            <div class="rates-field">
+                                <label for="kramkit-rates-title">
+                                    <?= $escaper->escapeHtml(__('Imported method title')) ?>
+                                </label>
+                                <input class="admin__control-text" id="kramkit-rates-title" data-role="title"
+                                       type="text" maxlength="160"
+                                       value="<?= $escaper->escapeHtmlAttr(__('Ground')) ?>"/>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="action-secondary" data-needs-edit>
+                        <?= $escaper->escapeHtml(__('Import rates')) ?>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section class="rates-section" id="kramkit-rates-zones" aria-labelledby="kramkit-rates-zones-title">
+            <div class="rates-section-header">
+                <div>
+                    <h2 id="kramkit-rates-zones-title"><?= $escaper->escapeHtml($sections['zones']) ?></h2>
+                    <p id="kramkit-rates-zones-help">
+                        <?= $escaper->escapeHtml(__(
+                            'Enter one destination per row. Use @zone in a rate’s country column with * for region '
+                            . 'and postal code. Use 1 to exclude a destination and 0 to include it.'
+                        )) ?>
+                    </p>
+                </div>
+                <div class="rates-actions">
+                    <button type="button" class="action-secondary" data-action="export-zones">
+                        <?= $escaper->escapeHtml(__('Export zones CSV')) ?>
+                    </button>
+                    <button type="button" class="action-secondary" data-action="example-zones" data-needs-edit>
+                        <?= $escaper->escapeHtml(__('Load example zones')) ?>
+                    </button>
+                </div>
+            </div>
+            <div class="rates-field">
+                <label for="kramkit-zone-csv"><?= $escaper->escapeHtml(__('Zone definitions (CSV)')) ?></label>
+                <code>zone,country,region,postcode,exclude</code>
+                <textarea class="admin__control-textarea" id="kramkit-zone-csv" data-role="zones"
+                          aria-describedby="kramkit-rates-zones-help" spellcheck="false" rows="5" readonly></textarea>
+            </div>
+        </section>
+
+        <section class="rates-section" id="kramkit-rates-scenarios" aria-labelledby="kramkit-rates-scenarios-title">
+            <div class="rates-section-header">
+                <div>
+                    <h2 id="kramkit-rates-scenarios-title"><?= $escaper->escapeHtml($sections['scenarios']) ?></h2>
+                    <p id="kramkit-rates-scenarios-help">
+                        <?= $escaper->escapeHtml(__(
+                            'Use synthetic addresses and basket values. Group 0 is a guest. Use 1 for a free shipment '
+                            . 'and 0 otherwise. Expected method and maximum price are optional. Approval requires at '
+                            . 'least one scenario and passing expectations.'
+                        )) ?>
+                    </p>
+                </div>
+                <div class="rates-actions">
+                    <button type="button" class="action-secondary" data-action="add-scenario" data-needs-edit>
+                        <?= $escaper->escapeHtml(__('Add sample scenario')) ?>
+                    </button>
+                    <button type="button" class="action-secondary" data-action="export-scenarios">
+                        <?= $escaper->escapeHtml(__('Export scenarios CSV')) ?>
+                    </button>
+                    <button type="button" class="action-secondary" data-action="example-scenarios" data-needs-edit>
+                        <?= $escaper->escapeHtml(__('Load example scenarios')) ?>
+                    </button>
+                </div>
+            </div>
+            <div class="rates-field">
+                <label for="kramkit-scenario-csv"><?= $escaper->escapeHtml(__('Scenario library (CSV)')) ?></label>
+                <code>name,country,region,postcode,weight,qty,subtotal,group,free,expected_method,max_price</code>
+                <textarea class="admin__control-textarea" id="kramkit-scenario-csv" data-role="scenarios"
+                          aria-describedby="kramkit-rates-scenarios-help" spellcheck="false"
+                          rows="7" readonly></textarea>
+                <small data-role="scenario-example">
+                    <?= $escaper->escapeHtml(__('Example scenario')) ?>
+                    <code>Massachusetts standard,US,MA,01001,2,1,60,0,0,,</code>
+                </small>
+            </div>
+        </section>
+
+        <section class="rates-section" id="kramkit-rates-comparison" aria-labelledby="kramkit-rates-compare-title">
+            <div class="rates-section-header">
+                <div>
+                    <h2 id="kramkit-rates-compare-title"><?= $escaper->escapeHtml($sections['comparison']) ?></h2>
+                    <p>
+                        <?= $escaper->escapeHtml(__('Open a saved revision to compare it with the active rates. '
+                            . 'This simulation evaluates the rate table before checkout basket policies.')) ?>
+                    </p>
+                </div>
+                <div class="rates-actions">
+                    <button type="button" class="action-secondary" data-action="compare" disabled>
+                        <?= $escaper->escapeHtml(__('Compare with active rates')) ?>
+                    </button>
+                    <button type="button" class="action-secondary" data-action="report" disabled>
+                        <?= $escaper->escapeHtml(__('Download report CSV')) ?>
+                    </button>
+                </div>
+            </div>
+            <div data-role="report" hidden>
+                <h3 data-role="report-title" tabindex="-1"></h3>
+                <dl class="rates-metrics" data-role="summary"></dl>
+                <div data-role="warnings" hidden>
+                    <h4><?= $escaper->escapeHtml(__('Review warnings')) ?></h4>
+                    <ul data-role="warning-list" class="rates-warnings"></ul>
+                </div>
+                <div class="rates-grid-controls">
+                    <div class="rates-field">
+                        <label for="kramkit-rates-result"><?= $escaper->escapeHtml(__('Filter by result')) ?></label>
+                        <select id="kramkit-rates-result" class="admin__control-select" data-role="compare-filter">
+                            <option value=""><?= $escaper->escapeHtml(__('All results')) ?></option>
+                            <option value="added"><?= $escaper->escapeHtml(__('Added')) ?></option>
+                            <option value="lost"><?= $escaper->escapeHtml(__('Lost')) ?></option>
+                            <option value="increased"><?= $escaper->escapeHtml(__('Price increased')) ?></option>
+                            <option value="decreased"><?= $escaper->escapeHtml(__('Price decreased')) ?></option>
+                            <option value="unchanged"><?= $escaper->escapeHtml(__('Unchanged')) ?></option>
+                            <option value="unavailable"><?= $escaper->escapeHtml(__('Unavailable')) ?></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="rates-scroll" tabindex="0" role="region"
+                     aria-label="<?= $escaper->escapeHtmlAttr(__('Scenario comparison table')) ?>">
+                    <table class="data-grid">
+                        <thead><tr>
+                            <?php foreach ([
+                                __('Scenario'), __('Method'), __('Active price'), __('Revision price'), __('Result'),
+                                __('CSV rows before → after'), __('Reason'),
+                            ] as $title): ?>
+                                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($title) ?></th>
+                            <?php endforeach; ?>
+                        </tr></thead>
+                        <tbody data-role="comparison-body"></tbody>
+                    </table>
+                </div>
+                <div class="rates-pager" aria-label="<?= $escaper->escapeHtmlAttr(__('Comparison pages')) ?>">
+                    <span data-role="comparison-count" aria-live="polite"></span>
+                    <button type="button" class="action-secondary" data-action="comparison-prev">
+                        <?= $escaper->escapeHtml(__('Previous')) ?>
+                    </button>
+                    <button type="button" class="action-secondary" data-action="comparison-next">
+                        <?= $escaper->escapeHtml(__('Next')) ?>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="rates-section" id="kramkit-rates-history" aria-labelledby="kramkit-rates-history-title">
+            <div class="rates-section-header">
+                <div>
+                    <h2 id="kramkit-rates-history-title"><?= $escaper->escapeHtml($sections['history']) ?></h2>
+                    <p><?= $escaper->escapeHtml(__('Restore a historical publication by copying it into a new draft. '
+                        . 'Compare, approve and publish the draft to make it active.')) ?></p>
+                </div>
+                <button type="button" class="action-secondary" data-action="active">
+                    <?= $escaper->escapeHtml(__('Open active rates')) ?>
+                </button>
+            </div>
+            <div class="rates-scroll" tabindex="0" role="region"
+                 aria-label="<?= $escaper->escapeHtmlAttr(__('Revision history table')) ?>">
+                <table class="data-grid">
+                    <thead><tr>
+                        <?php foreach ([
+                            __('Revision'), __('Label'), __('Status'), __('Created'), __('Author'), __('Actions'),
+                        ] as $title): ?>
+                            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($title) ?></th>
+                        <?php endforeach; ?>
+                    </tr></thead>
+                    <tbody data-role="history-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="rates-revision-bar" data-role="revision-bar"
+             aria-label="<?= $escaper->escapeHtmlAttr(__('Revision actions')) ?>">
+            <form class="rates-save" data-role="save" hidden>
+                <div class="rates-field">
+                    <label for="kramkit-revision-label"><?= $escaper->escapeHtml(__('New draft label')) ?></label>
+                    <input id="kramkit-revision-label" class="admin__control-text" data-role="label"
+                           type="text" maxlength="120" autocomplete="off" required/>
+                </div>
+                <button type="submit" class="action-primary" data-needs-edit>
+                    <?= $escaper->escapeHtml(__('Save draft')) ?>
+                </button>
+            </form>
+            <div class="rates-review" data-role="review" hidden>
+                <p data-role="review-status" aria-live="polite"></p>
+                <div class="rates-actions">
+                    <button type="button" class="action-secondary" data-action="copy" disabled>
+                        <?= $escaper->escapeHtml(__('Copy to new draft')) ?>
+                    </button>
+                    <button type="button" class="action-secondary" data-action="approve" disabled>
+                        <?= $escaper->escapeHtml(__('Approve revision')) ?>
+                    </button>
+                    <button type="button" class="action-primary" data-action="publish" disabled>
+                        <?= $escaper->escapeHtml(__('Publish revision')) ?>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

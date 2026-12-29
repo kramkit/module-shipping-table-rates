@@ -1,0 +1,47 @@
+<?php
+/** @var \KramKit\ShippingTableRates\Block\Adminhtml\Table $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$fields = [
+    'country' => [__('Country code'), 'US'],
+    'region' => [__('Region code'), 'MA'],
+    'postcode' => [__('Postal code'), '01001'],
+    'weight' => [__('Weight'), '2'],
+    'qty' => [__('Quantity'), '1'],
+    'subtotal' => [__('Discounted subtotal'), '60'],
+    'group' => [__('Customer group ID'), '0'],
+];
+?>
+<div data-mage-init='{"KramKit_ShippingTableRates/js/preview":{}}'
+     data-field="<?= $escaper->escapeHtmlAttr($block->getData('field_id')) ?>"
+     data-url="<?= $escaper->escapeUrl($block->getUrl('kramkitrates/preview/index')) ?>"
+     data-sample="<?= $escaper->escapeHtmlAttr($block->getSample()) ?>">
+    <p>
+        <a data-action="sample" download="shipping-rates.csv">
+            <?= $escaper->escapeHtml(__('Download sample CSV')) ?>
+        </a>
+    </p>
+    <label><?= $escaper->escapeHtml(__('Replace the draft with a CSV file')) ?>
+        <input type="file" accept=".csv,text/csv" data-role="file"/>
+    </label>
+    <details>
+        <summary><?= $escaper->escapeHtml(__('Test rates before saving')) ?></summary>
+        <p>
+            <?= $escaper->escapeHtml(__('Compare the original table with your edits using a sample address.')) ?>
+            <?= $escaper->escapeHtml(__('This test ignores the carrier switch and does not save anything.')) ?>
+        </p>
+        <?php foreach ($fields as $name => [$title, $value]): ?>
+            <label class="admin__field">
+                <?= $escaper->escapeHtml($title) ?>
+                <input type="text" class="input-text" autocomplete="off" maxlength="32"
+                       data-input="<?= $escaper->escapeHtmlAttr($name) ?>"
+                       value="<?= $escaper->escapeHtmlAttr($value) ?>"/>
+            </label>
+        <?php endforeach; ?>
+        <p><label><input type="checkbox" data-role="free"/>
+            <?= $escaper->escapeHtml(__('Free shipping for the whole shipment')) ?></label></p>
+        <button type="button" class="action-secondary" data-action="preview">
+            <?= $escaper->escapeHtml(__('Compare Rates')) ?>
+        </button>
+    </details>
+    <div role="status" data-role="output"></div>
+</div>

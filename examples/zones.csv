@@ -1,0 +1,5 @@
+zone,country,region,postcode,exclude
+mainland,US,*,*,0
+mainland,US,AK,*,1
+mainland,US,HI,*,1
+capital,CA,ON,K1A*,0

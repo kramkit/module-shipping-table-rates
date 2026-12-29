@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="kramkit_rate_revision" resource="default" engine="innodb" comment="Immutable Shipping Rate Tables">
+        <column xsi:type="int" name="revision_id" unsigned="true" nullable="false" identity="true" comment="Revision ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View"/>
+        <column xsi:type="int" name="base_generation" unsigned="true" nullable="false" comment="Expected Generation"/>
+        <column xsi:type="varchar" name="base_digest" length="64" nullable="false" comment="Legacy Source Digest"/>
+        <column xsi:type="varchar" name="label" length="80" nullable="false" comment="Operator Label"/>
+        <column xsi:type="varchar" name="status" length="12" nullable="false" comment="Workflow State"/>
+        <column xsi:type="varchar" name="author" length="128" nullable="false" comment="Author"/>
+        <column xsi:type="varchar" name="reviewer" length="128" nullable="true" comment="Reviewer"/>
+        <column xsi:type="varchar" name="publisher" length="128" nullable="true" comment="Publisher"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Created UTC"/>
+        <column xsi:type="timestamp" name="approved_at" on_update="false" nullable="true" comment="Reviewed UTC"/>
+        <column xsi:type="timestamp" name="published_at" on_update="false" nullable="true" comment="Published UTC"/>
+        <column xsi:type="mediumtext" name="csv" nullable="false" comment="Original Rate Source"/>
+        <column xsi:type="mediumtext" name="zones" nullable="false" comment="Zone Definitions"/>
+        <column xsi:type="mediumtext" name="scenarios" nullable="false" comment="Synthetic Checks"/>
+        <column xsi:type="mediumtext" name="diagnostics" nullable="false" comment="Import Findings"/>
+        <column xsi:type="mediumtext" name="services" nullable="false" comment="Service Names"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="revision_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KK_RATE_REV_STORE" table="kramkit_rate_revision" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="KK_RATE_HISTORY" indexType="btree"><column name="store_id"/><column name="revision_id"/></index>
+    </table>
+    <table name="kramkit_rate_live" resource="default" engine="innodb" comment="Store Shipping Rate Pointers">
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store View"/>
+        <column xsi:type="int" name="revision_id" unsigned="true" nullable="true" comment="Active Revision"/>
+        <column xsi:type="int" name="generation" unsigned="true" nullable="false" default="0" comment="Publication Generation"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="store_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KK_RATE_LIVE_STORE" table="kramkit_rate_live" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KK_RATE_LIVE_REV" table="kramkit_rate_live" column="revision_id" referenceTable="kramkit_rate_revision" referenceColumn="revision_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_rate_rule" resource="default" engine="innodb" comment="Indexed Shipping Destinations">
+        <column xsi:type="int" name="revision_id" unsigned="true" nullable="false" comment="Revision ID"/>
+        <column xsi:type="int" name="position" unsigned="true" nullable="false" comment="Expanded Position"/>
+        <column xsi:type="int" name="source_line" unsigned="true" nullable="false" comment="Source Row"/>
+        <column xsi:type="varchar" name="country" length="2" nullable="false" comment="Country"/>
+        <column xsi:type="varchar" name="region" length="32" nullable="false" comment="Region"/>
+        <column xsi:type="varchar" name="postal_key" length="40" nullable="false" comment="Postal Lookup"/>
+        <column xsi:type="varchar" name="group_code" length="10" nullable="false" comment="Customer Group"/>
+        <column xsi:type="varchar" name="method" length="32" nullable="false" comment="Service Code"/>
+        <column xsi:type="int" name="priority" unsigned="true" nullable="false" comment="Priority"/>
+        <column xsi:type="text" name="payload" nullable="false" comment="Validated Conditions and Charges"/>
+        <column xsi:type="text" name="exclusions" nullable="false" comment="Excluded Destinations"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="revision_id"/><column name="position"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KK_RATE_RULE_REV" table="kramkit_rate_rule" column="revision_id" referenceTable="kramkit_rate_revision" referenceColumn="revision_id" onDelete="CASCADE"/>
+        <index referenceId="KK_RATE_DESTINATION" indexType="btree"><column name="revision_id"/><column name="country"/><column name="postal_key"/><column name="region"/></index>
+    </table>
+</schema>

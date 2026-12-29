@@ -1,0 +1,5 @@
+name,country,region,postcode,weight,qty,subtotal,group,free,expected_method,max_price
+Local parcel,US,MA,01001,2,1,60,0,0,ground,7
+Free boundary,US,MA,01001,2,1,75,0,0,ground,0
+Remote exception,US,AK,99501,2,1,75,0,0,ground,18
+Canada,CA,ON,K1A 0B1,1,1,15,0,0,courier,8

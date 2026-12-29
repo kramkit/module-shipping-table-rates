@@ -1,0 +1,163 @@
+.kramkit-rate-estimator {
+    background: #fff;
+    border: 1px solid #d5dce3;
+    border-radius: 8px;
+    box-sizing: border-box;
+    margin: 0 0 20px;
+}
+
+.kramkit-rate-estimator [hidden],
+.kramkit-rate-estimator[hidden] {
+    display: none;
+}
+
+.kramkit-rate-estimator__summary {
+    align-items: center;
+    border-radius: 8px;
+    color: #202932;
+    cursor: pointer;
+    display: flex;
+    font-weight: 600;
+    gap: 12px;
+    justify-content: space-between;
+    list-style: none;
+    min-height: 44px;
+    padding: 4px 16px;
+}
+
+.kramkit-rate-estimator__summary::-webkit-details-marker {
+    display: none;
+}
+
+.kramkit-rate-estimator__summary::after {
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    content: '';
+    flex: 0 0 7px;
+    height: 7px;
+    transform: translateY(-2px) rotate(45deg);
+}
+
+.kramkit-rate-estimator[open] .kramkit-rate-estimator__summary::after {
+    transform: translateY(2px) rotate(225deg);
+}
+
+.kramkit-rate-estimator__summary:focus-visible {
+    outline: 2px solid #1765a7;
+    outline-offset: 2px;
+}
+
+.kramkit-rate-estimator__body {
+    border-top: 1px solid #e3e8ed;
+    padding: 14px 16px 16px;
+}
+
+.kramkit-rate-estimator__note {
+    color: #4b5662;
+    font-size: 0.875em;
+    line-height: 1.5;
+    margin: 0 0 14px;
+}
+
+.kramkit-rate-estimator__fields {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 14px;
+}
+
+.kramkit-rate-estimator__country {
+    grid-column: 1 / -1;
+}
+
+.kramkit-rate-estimator__fields label {
+    display: block;
+    font-size: 0.875em;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.kramkit-rate-estimator__fields input,
+.kramkit-rate-estimator__fields select {
+    border-radius: 4px;
+    min-height: 38px;
+}
+
+.kramkit-rate-estimator button {
+    min-height: 40px;
+    white-space: normal;
+}
+
+.kramkit-rate-estimator__result:not(:empty) {
+    background: #f3f6f8;
+    border-radius: 6px;
+    color: #273442;
+    margin-top: 14px;
+    overflow-wrap: anywhere;
+    padding: 10px 12px;
+}
+
+.kramkit-rate-estimator__methods {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.kramkit-rate-estimator__methods li {
+    align-items: baseline;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin: 0;
+}
+
+.kramkit-rate-estimator__methods li + li {
+    border-top: 1px solid #d5dce3;
+    margin-top: 8px;
+    padding-top: 8px;
+}
+
+.kramkit-rate-estimator__methods strong {
+    flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+    .kramkit-rate-estimator__fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.kramkit-rate-estimator__scope {
+    border: 0;
+    margin: 0 0 14px;
+    padding: 0;
+}
+
+.kramkit-rate-estimator__scope legend {
+    font-size: 1em;
+    font-weight: 600;
+    margin: 0 0 4px;
+}
+
+.kramkit-rate-estimator__scope label {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    min-height: 40px;
+}
+
+.kramkit-rate-estimator__scope input {
+    margin: 0;
+}
+
+.kramkit-rate-estimator__fields input,
+.kramkit-rate-estimator__fields select {
+    box-sizing: border-box;
+    max-width: 100%;
+    width: 100%;
+}
+
+.kramkit-rate-estimator__methods small {
+    display: block;
+    margin-top: 2px;
+}
