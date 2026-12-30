@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 — 2026-12-30
+
+- Publish the runtime from `v1.0.0-rc.1`. The candidate entry below records its tariff and revision changes.
+- Verified Composer installation, tariff comparison and authorized publication, native quote estimates and stale revision rejection on the isolated [Magento profile](README.md). Checkout and order placement require separate acceptance.
+
 ## 1.0.0-rc.1 — 2026-12-28
 
 - Added the Sales workspace, searchable rate grid, immutable store-view drafts, independent approval and publication permissions, and restoration through a reviewed copy.

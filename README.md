@@ -1,12 +1,16 @@
 # KramKit Shipping Table Rates & Estimator
 
-**1.0.0-rc.1 · Release candidate for staging**
+**1.0.0 · Magento Open Source**
 
 Run a shipping tariff locally in Magento. Import a spreadsheet, compare prices and coverage against the active revision, and publish after review. Shoppers can estimate a selected product alone or with their current cart. Each checkout shipment uses one version of the tariff, including when a merchant publishes a replacement during calculation.
 
 [Operations and CLI](docs/Operations.md) · [Basket pricing](docs/BasketPolicies.md) · [Storefront and GraphQL](docs/Storefront.md) · [Changes](CHANGELOG.md) · [License](LICENSE)
 
 ## Install or upgrade
+
+The Composer acceptance profile used Magento Open Source 2.4.8-p5, PHP 8.4.29, `magento/magento-jwt-framework:2.0.3`, and Adobe Community Edition security patches from July through revised October 2026 with the separate VULN-39341 hotfix. See Adobe's [patch verification guidance](https://experienceleague.adobe.com/en/docs/experience-cloud-kcs/kbarticles/ka-50927) and [hotfix instructions](https://experienceleague.adobe.com/en/docs/commerce-knowledge-base/kb/announcements/commerce-apsb26-146). Keep Composer security checks enabled. Install on the configured profile with `composer require kramkit/module-shipping-table-rates:1.0.0`, then run the Magento deployment steps below.
+
+The isolated fixture verified four import comparisons, authorized Admin approval and publication, and native quote estimates for Massachusetts, Alaska and Canada, including the free-shipping boundary. The stale revision request was rejected. Verify checkout, order placement and your store's tax and delivery policies independently.
 
 The carrier starts disabled. Install KramKit Core and the dependencies in [composer.json](composer.json) first. Use the PHP release supported by your Magento version, with BCMath and mbstring. Local verification used Magento Open Source 2.4.9, PHP 8.4, MySQL 8.4, Luma and Hyvä. Verify your Magento patch level, tax setup, extensions and theme before enabling the carrier for customers.
 
