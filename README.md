@@ -1,5 +1,7 @@
 # KramKit Shipping Table Rates & Estimator
 
+> [Guided demo](https://kramkit.com/extensions/shipping-table-rates/#demo) · [Screenshots](https://kramkit.com/extensions/shipping-table-rates/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/shipping-table-rates/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=shipping-table-rates)
+
 **1.0.0 · Magento Open Source**
 
 Run a shipping tariff locally in Magento. Import a spreadsheet, compare prices and coverage against the active revision, and publish after review. Shoppers can estimate a selected product alone or with their current cart. Each checkout shipment uses one version of the tariff, including when a merchant publishes a replacement during calculation.
